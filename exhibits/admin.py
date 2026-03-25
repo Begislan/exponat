@@ -10,9 +10,9 @@ class ExhibitAudioInline(admin.TabularInline):
 
 @admin.register(Exhibit)
 class ExhibitAdmin(admin.ModelAdmin):
-    list_display = ("title", "slug")
-    prepopulated_fields = {"slug": ("title",)}
-    search_fields = ("title", "slug")
+    list_display = ("title_ky", "slug")
+    prepopulated_fields = {"slug": ("title_ky",)}
+    search_fields = ("title_ky", "slug")
     inlines = [ExhibitAudioInline]
 
 

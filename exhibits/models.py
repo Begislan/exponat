@@ -4,16 +4,18 @@ from django.db import models
 class Exhibit(models.Model):
     """Экспонат. QR-код ведёт на страницу выбора языка по полю slug."""
 
-    title = models.CharField("Название", max_length=200)
+    title_ky = models.CharField("Название кырг", max_length=200)
+    title_en = models.CharField("Название англ", max_length=200)
+    title_ru = models.CharField("Название русс", max_length=200)
     slug = models.SlugField("Код в URL (для QR)", max_length=64, unique=True)
 
     class Meta:
-        ordering = ["title"]
+        ordering = ["title_ky"]
         verbose_name = "Экспонат"
         verbose_name_plural = "Экспонаты"
 
     def __str__(self):
-        return self.title
+        return self.title_ky
 
 
 class ExhibitAudio(models.Model):
@@ -50,4 +52,4 @@ class ExhibitAudio(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.exhibit.title} — {self.language_name}"
+        return f"{self.exhibit.title_ky} — {self.language_name}"

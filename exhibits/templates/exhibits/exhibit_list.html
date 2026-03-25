@@ -9,7 +9,7 @@
     {% for ex in exhibits %}
     <li class="exhibit-row">
         <div class="exhibit-row__info">
-            <a class="exhibit-row__title" href="{% url 'exhibit_guide' ex.slug %}">{{ ex.title }}</a>
+            <a class="exhibit-row__title" href="{% url 'exhibit_guide' ex.slug %}">{{ ex.title_ky }}</a>
             {% if not ex.tracks.exists %}
             <span class="muted">(нет аудио)</span>
             {% endif %}
