@@ -1,0 +1,23 @@
+{% extends "exhibits/base.html" %}
+
+{% block title %}Экспонаты{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Экспонаты</h1>
+<p class="lead">Для посетителей: отсканируйте QR у витрины — откроется страница с выбором языка. Ниже — ссылки для проверки.</p>
+<ul class="exhibit-list">
+    {% for ex in exhibits %}
+    <li class="exhibit-row">
+        <div class="exhibit-row__info">
+            <a class="exhibit-row__title" href="{% url 'exhibit_guide' ex.slug %}">{{ ex.title }}</a>
+            {% if not ex.tracks.exists %}
+            <span class="muted">(нет аудио)</span>
+            {% endif %}
+        </div>
+        <a class="btn btn-qr" href="{% url 'exhibit_qr' ex.slug %}">Создать QR</a>
+    </li>
+    {% empty %}
+    <li class="muted">Пока нет экспонатов. Добавьте их в <a href="/admin/">админке</a>.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
