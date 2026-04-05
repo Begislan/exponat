@@ -1,3 +1,4 @@
+
 """
 Django settings for museum_guide project.
 
@@ -25,7 +26,7 @@ SECRET_KEY = 'django-insecure--cf#rw@%v69(x4_40k38-h48-e)o#m+&ofxe**1m_idi4w#wz4
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition

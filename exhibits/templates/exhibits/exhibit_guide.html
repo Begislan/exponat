@@ -1,107 +1,247 @@
 {% extends "exhibits/base.html" %}
 
-{% block title %}{{ exhibit.title }} — аудиогид{% endblock %}
+{% block title %}{{ exhibit.title_ky }} — аудиогид{% endblock %}
 
 {% block content %}
-<article class="guide" style="background: #000; color: #fff; min-height: 50vh; padding: 20px;">
-    <div class="sticky-player" style="position: sticky; top: 0; background: #000; z-index: 100; padding: 10px 0;">
-        <h4 class="page-title" style="color: #fff; margin: 0 0 10px 0;">Ky: {{ exhibit.title_ky }}</h1>
-        <h4 class="page-title" style="color: #fff; margin: 0 0 10px 0;">Ru: {{ exhibit.title_ru }}</h1>
-        <h4 class="page-title" style="color: #fff; margin: 0 0 10px 0;">En: {{ exhibit.title_en }}</h1>
-        
-        <div id="audio-status" style="font-size: 0.85rem; margin-bottom: 12px; color: #aaa;">
-            {% if current_track %}Готов: {{ current_track.language_name }}{% else %}Выберите язык ниже{% endif %}
-        </div>
+<article class="guide">
+    {% if no_audio %}
+    <p class="notice">Для этого экспоната ещё не загружены аудиофайлы. Обратитесь к администратору музея.</p>
+    {% elif current_track %}
+    <!-- ПЛЕЕР -->
+    <div class="player-hero">
+        <div class="player-card">
+            <!-- {{ current_track.audio.url }} -->
+            <audio
+                muted
+                autoplay
+                id="guide-audio"
+                controls
+                preload="auto"
+                playsinline
+                src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+            >
+                Ваш браузер не поддерживает воспроизведение аудио.
+            </audio>
 
-        <audio id="guide-audio" preload="metadata" src="{% if current_track %}{{ current_track.audio.url }}{% endif %}"></audio>
+            <button id="ios-play-btn">🎧 Воспроизвести</button>
 
-        <div id="progress-wrapper" style="width: 100%; height: 2px; background: #333; cursor: pointer; position: relative;">
-            <div id="progress-fill" style="width: 0%; height: 100%; background: #fff; transition: width 0.1s linear;"></div>
+
+
+
         </div>
-        
-        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: #666; margin-top: 6px; font-family: monospace;">
-            <span id="time-now">0:00</span>
-            <span id="time-total">0:00</span>
-        </div>
+        <p class="now-playing">Сейчас: <strong>{{ current_track.language_name }}</strong></p>
+
+        <!-- БОЛЬШАЯ КНОПКА ДЛЯ iOS -->
+           <!-- Специальная кнопка для iOS (скрыта по умолчанию) -->
+           <!-- <div id="ios-button-container">-->
+           <!--     <a href="{% url 'ios_audio_page' current_track.id %}" class="ios-special-button">-->
+           <!--         <div class="ios-button-content">-->
+           <!--             <div class="ios-icon">📱</div>-->
+           <!--             <div class="ios-text">-->
+           <!--                 <strong>Слушать на iPhone</strong>-->
+           <!--                 <span>Открыть в нативном плеере</span>-->
+           <!--             </div>-->
+           <!--             <div class="ios-arrow">→</div>-->
+           <!--         </div>-->
+           <!--     </a>-->
+           <!-- </div>-->
     </div>
 
-    {% if no_audio %}
-        <p class="notice" style="color: #ffc107;">Аудиофайлы не загружены.</p>
-    {% else %}
-        <section class="alt-langs" style="margin-top: 30px;">
-            <div class="lang-grid lang-grid--main">
+    <!-- НАЗВАНИЯ -->
+    <div class="exhibit-titles">
+        <h2 class="title-mini">{{ exhibit.title_ky }}</h2>
+        <h2 class="title-mini">{{ exhibit.title_ru }}</h2>
+        <h2 class="title-mini">{{ exhibit.title_en }}</h2>
+    </div>
+
+    <!-- КНОПКИ ВНИЗУ -->
+    <div class="guide-footer">
+        <section class="alt-langs" aria-label="Быстрый переключатель языков">
+            <h3 class="section-label">Другой язык</h3>
+            <div class="lang-grid">
                 {% for t in tracks %}
-                <button 
-                    type="button"
-                    class="btn btn-lang js-btn-play {% if t.language_code == selected_lang %}is-active{% endif %}"
-                    data-url="{{ t.audio.url }}"
-                    data-name="{{ t.language_name }}"
-                    style="background: transparent; border: 1px solid #444; color: #fff; margin-bottom: 10px; padding: 10px; width: 100%; border-radius: 4px;"
-                >
-                    {{ t.language_name }}
-                </button>
+                <a
+                    class="btn lang-pill{% if t.language_code == selected_lang %} is-active{% endif %}"
+                    href="{% url 'exhibit_guide' exhibit.slug %}?lang={{ t.language_code|urlencode }}"
+                >{{ t.language_name }}</a>
                 {% endfor %}
             </div>
         </section>
+    </div>
+    {% else %}
+    <p class="lead">Выберите язык рассказа — откроется плеер с аудио об экспонате.</p>
+    <div class="lang-grid lang-grid--main">
+        {% for t in tracks %}
+        <a
+            class="btn btn-lang"
+            href="{% url 'exhibit_guide' exhibit.slug %}?lang={{ t.language_code|urlencode }}"
+        >{{ t.language_name }}</a>
+        {% endfor %}
+    </div>
     {% endif %}
 </article>
 
-<style>
-    /* Стиль для активной кнопки в темной теме */
-    .btn-lang.is-active {
-        background: #fff !important;
-        color: #000 !important;
-        border-color: #fff !important;
-    }
-    /* Убираем стандартные отступы body, если они мешают черному фону */
-    body { background-color: #000 !important; margin: 0; }
-</style>
-
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+// Простой и надежный скрипт для iOS
+document.addEventListener('DOMContentLoaded', function() {
     const audio = document.getElementById('guide-audio');
-    const fill = document.getElementById('progress-fill');
-    const wrapper = document.getElementById('progress-wrapper');
-    const timeNow = document.getElementById('time-now');
-    const timeTotal = document.getElementById('time-total');
-    const status = document.getElementById('audio-status');
-    const btns = document.querySelectorAll('.js-btn-play');
+    const iosBtn = document.getElementById('ios-play-btn');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
-    function fmt(s) {
-        if (isNaN(s)) return "0:00";
-        const m = Math.floor(s / 60);
-        const sec = Math.floor(s % 60);
-        return m + ":" + (sec < 10 ? "0" : "") + sec;
-    }
+        if (isIOS) {
+            // iOS: показываем кнопку
+            audio.addEventListener('loadeddata', function() {
+                audio.muted = false; // Это разрешено, но звук появится не сразу
+            });
+            iosBtn.style.display = 'block';
 
-    audio.addEventListener('timeupdate', () => {
-        const p = (audio.currentTime / audio.duration) * 100;
-        fill.style.width = p + '%';
-        timeNow.textContent = fmt(audio.currentTime);
-    });
+            iosBtn.addEventListener('click', function() {
+                audio.play()
+                    .then(() => {
+                        iosBtn.style.display = 'none';
+                    })
+                    .catch(error => {
+                        console.log('Ошибка: ' + error.message);
+                    });
+            });
+        } else {
+            // Android, Chrome, другие: автовоспроизведение
+            audio.addEventListener('loadeddata', function() {
+                audio.muted = false; // Это разрешено, но звук появится не сразу
+            });
 
-    audio.addEventListener('loadedmetadata', () => {
-        timeTotal.textContent = fmt(audio.duration);
-    });
+            // audio.play()
+            //     .then(() => {
 
-    wrapper.addEventListener('click', (e) => {
-        const rect = wrapper.getBoundingClientRect();
-        const pos = (e.clientX - rect.left) / rect.width;
-        audio.currentTime = pos * audio.duration;
-        audio.play();
-    });
+            //     })
+            //     .catch(error => {
+            //         iosBtn.style.display = 'block';
 
-    btns.forEach(b => {
-        b.addEventListener('click', function() {
-            const url = this.getAttribute('data-url');
-            const name = this.getAttribute('data-name');
-            btns.forEach(el => el.classList.remove('is-active'));
-            this.classList.add('is-active');
-            status.innerHTML = 'Играет: <strong style="color:#fff">' + name + '</strong>';
-            audio.src = url;
-            audio.play();
+            //         iosBtn.addEventListener('click', function() {
+            //             audio.play();
+            //             iosBtn.style.display = 'none';
+
+            //         });
+            //     });
+        }
+
+        // Когда трек закончился
+        audio.addEventListener('ended', function() {
+            if (isIOS) {
+                iosBtn.style.display = 'block';
+                iosBtn.textContent = '🎧 Слушать снова';
+            }
         });
-    });
+
+
+    // var bigButton = document.getElementById('big-play-button');
+
+    // if (!audio) return;
+
+    // // Проверяем iOS
+    // var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+    // if (isIOS) {
+    //     console.log('iOS устройство обнаружено');
+
+    //     // Показываем большую кнопку
+    //     if (bigButton) {
+    //         bigButton.style.display = 'block';
+    //     }
+
+    //     // При клике на кнопку воспроизводим
+    //     bigButton.addEventListener('click', function() {
+    //         audio.play()
+    //             .then(function() {
+    //                 console.log('Воспроизведение началось');
+    //                 bigButton.style.display = 'none';
+    //             })
+    //             .catch(function(error) {
+    //                 console.log('Ошибка:', error);
+    //                 alert('Нажмите на кнопку воспроизведения в плеере');
+    //             });
+    //     });
+
+    //     // Также пробуем при касании самого плеера
+    //     audio.addEventListener('play', function() {
+    //         if (bigButton) bigButton.style.display = 'none';
+    //     });
+
+    // } else {
+    //     // Для Android и других - автовоспроизведение
+    //     audio.play().catch(function(error) {
+    //         console.log('Автовоспроизведение не сработало');
+    //         if (bigButton) bigButton.style.display = 'block';
+
+    //         bigButton.addEventListener('click', function() {
+    //             audio.play();
+    //             bigButton.style.display = 'none';
+    //         });
+    //     });
+    // }
 });
 </script>
+
+<style>
+ #ios-play-btn {
+    display: none;
+    padding: 15px 30px;
+    font-size: 18px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+#ios-play-btn:active {
+    background: #0056b3;
+}
+/* Стили для большой кнопки */
+.ios-play-button-container {
+    margin-top: 1rem;
+    text-align: center;
+    display: block;
+}
+
+.btn-big-play {
+    display: none; /* Скрыта по умолчанию */
+    width: 100%;
+    background: linear-gradient(135deg, #c9a962 0%, #b58b3a 100%);
+    color: #1a1510;
+    border: none;
+    border-radius: 16px;
+    padding: 1rem 1.5rem;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    min-height: 60px;
+    letter-spacing: 1px;
+}
+
+.btn-big-play:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* Улучшенные стили для плеера на iOS */
+.player-card audio {
+    width: 100%;
+    height: 44px;
+}
+
+@media (max-width: 768px) {
+    .btn-big-play {
+        font-size: 1rem;
+        padding: 0.875rem 1rem;
+        min-height: 54px;
+    }
+}
+
+/* Убираем анимацию для стабильности */
+.btn-lang {
+    animation: none;
+}
+</style>
 {% endblock %}

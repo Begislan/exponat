@@ -7,6 +7,45 @@ from django.urls import reverse
 from .models import Exhibit
 
 
+
+from django.shortcuts import render, get_object_or_404
+from django.http import HttpResponse, HttpResponseNotFound
+import os
+
+
+def ios_audio_page(request, audio_id):
+    """Специальная страница для iOS с нативным аудиоплеером"""
+    audio = get_object_or_404(Exhibit, id=audio_id)
+
+    return render(request, 'exhibits/ios_audio_player.html', {
+        'audio': audio,
+        # 'exhibit': audio.exhibit,
+    })
+
+
+def serve_audio_for_ios(request, audio_id):
+    """Отдаем аудиофайл с правильными заголовками для iOS"""
+    audio = get_object_or_404(Exhibit, id=audio_id)
+    audio_path = audio.audio.path
+
+    if not os.path.exists(audio_path):
+        return HttpResponseNotFound("Audio file not found")
+
+    # Читаем файл
+    with open(audio_path, 'rb') as f:
+        audio_data = f.read()
+
+    # Создаем ответ с правильным MIME-типом для iOS
+    response = HttpResponse(audio_data, content_type='audio/mpeg')
+    response['Content-Length'] = os.path.getsize(audio_path)
+    response['Content-Disposition'] = 'inline; filename="audio.mp3"'
+    response['Accept-Ranges'] = 'bytes'
+    response['Cache-Control'] = 'public, max-age=86400'
+
+    return response
+
+
+
 def _guide_absolute_url(request, slug: str) -> str:
     return request.build_absolute_uri(reverse("exhibit_guide", kwargs={"slug": slug}))
 
