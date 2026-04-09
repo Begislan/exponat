@@ -1,0 +1,69 @@
+{% extends 'adm/base.html' %}
+
+{% block title %}Экспонатты өчүрүү - Админ Панель{% endblock %}
+
+{% block page_title %}Аракетти ырастоо{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div style="height: 4px; background-color: #e74c3c; width: 100%;"></div>
+            
+            <div class="card-body p-5 text-center">
+                <div class="mb-4">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" 
+                          style="width: 80px; height: 80px; background-color: #fdf2f2;">
+                        <i class="fas fa-trash-can text-danger fa-2x"></i>
+                    </span>
+                </div>
+
+                <h3 class="fw-light text-dark mb-3">Экспонатты өчүрүү</h3>
+                <p class="text-muted mb-4 px-4">
+                    Сиз чын эле <strong>"{{ exhibit.title_ky }}"</strong> экспонатын өчүрүүнү каалайсызбы? 
+                    Бул аракет менен кошо бардык аудиофайлдар да жок кылынат.
+                </p>
+
+                <div class="alert bg-light border-0 small text-start mb-4">
+                    <div class="d-flex align-items-center text-muted">
+                        <i class="fas fa-info-circle me-3"></i>
+                        <span>Бул аракетти кийин кайтарууга же маалыматтарды калыбына келтирүүгө мүмкүн эмес.</span>
+                    </div>
+                </div>
+
+                <form method="post" class="d-flex justify-content-center gap-3">
+                    {% csrf_token %}
+                    <a href="{% url 'adm:exhibit_list' %}" class="btn btn-light border px-4 py-2">
+                        <i class="fas fa-times me-2 small"></i> Жок, калтыруу
+                    </a>
+                    <button type="submit" class="btn btn-danger px-4 py-2 shadow-sm">
+                        <i class="fas fa-check me-2 small"></i> Ооба, өчүрүлсүн
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <small class="text-muted italic">Системалык билдирүү: Экспонат ID: #{{ exhibit.pk }}</small>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Базалык стиль менен интеграция */
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .btn-danger {
+        background-color: #e74c3c;
+        border: none;
+    }
+    .btn-danger:hover {
+        background-color: #c0392b;
+    }
+    .italic {
+        font-style: italic;
+    }
+</style>
+{% endblock %}

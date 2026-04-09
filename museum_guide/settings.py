@@ -26,8 +26,30 @@ SECRET_KEY = 'django-insecure--cf#rw@%v69(x4_40k38-h48-e)o#m+&ofxe**1m_idi4w#wz4
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+# Ngrok дарегин кошуу (сиздин так дарегиңиз)
+CSRF_TRUSTED_ORIGINS = [
+    'https://*.ngrok-free.app',     # Бардык ngrok-free.app домендери
+    'https://*.ngrok-free.dev',     # Бардык ngrok-free.dev домендери (сиздин учур)
+    'https://cronish-britany-tychopotamic.ngrok-free.dev',  # Так дарегиңиз
+]
 
+# ALLOWED_HOSTS
+ALLOWED_HOSTS = [
+    'localhost', 
+    '127.0.0.1',
+    '.ngrok-free.app',
+    '.ngrok-free.dev',  # БУЛ МААНИЛҮҮ!
+    'cronish-britany-tychopotamic.ngrok-free.dev',
+]
+
+# HTTPS прокси үчүн (милдеттүү!)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+# Эгерде cookie көйгөйү болсо, убактылуу төмөнкүнү кошуңуз:
+SESSION_COOKIE_SECURE = False  # Убактылуу, кийин True кылыңыз
+CSRF_COOKIE_SECURE = False      # Убактылуу, кийин True кылыңыз
+CSRF_COOKIE_HTTPONLY = False
 
 # Application definition
 
@@ -39,6 +61,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'exhibits',
+    'adm',
 ]
 
 MIDDLEWARE = [
@@ -56,7 +79,7 @@ ROOT_URLCONF = 'museum_guide.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -121,3 +144,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# settings.py
+LOGIN_URL = 'adm:login'
+LOGIN_REDIRECT_URL = 'adm:dashboard'
+LOGOUT_REDIRECT_URL = 'adm:login'

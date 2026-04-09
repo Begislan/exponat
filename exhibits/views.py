@@ -19,7 +19,7 @@ def ios_audio_page(request, audio_id):
 
     return render(request, 'exhibits/ios_audio_player.html', {
         'audio': audio,
-        # 'exhibit': audio.exhibit,
+        'exhibit': audio.exhibit,
     })
 
 
@@ -124,3 +124,19 @@ def exhibit_audio_guide(request, slug):
             "no_audio": False,
         },
     )
+
+
+
+
+# /views.py
+from django.shortcuts import render, get_object_or_404
+from .models import Exhibit
+
+def exhibit_detail(request, slug):
+    """Экспонаттын детал баракчасы"""
+    exhibit = get_object_or_404(Exhibit, slug=slug)
+    tracks = exhibit.tracks.all()
+    return render(request, 'exhibits/exhibit_detail.html', {
+        'exhibit': exhibit,
+        'tracks': tracks,
+    })

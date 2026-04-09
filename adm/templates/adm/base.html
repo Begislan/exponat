@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Музей | Админ Панель{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --museum-dark: #1a1c1e;    /* Глубокий графит */
+            --museum-gold: #a68b5c;    /* Сдержанное золото */
+            --museum-silver: #f8f9fa;  /* Светлый фон */
+            --museum-border: #e2e8f0;  /* Тонкие линии */
+            --accent-blue: #2c3e50;    /* Академический синий */
+        }
+        
+        body {
+            background-color: #f4f6f8;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--museum-dark);
+            letter-spacing: -0.01em;
+        }
+        
+        /* Sidebar — строгий и узкий */
+        .sidebar {
+            background-color: var(--museum-dark);
+            min-height: 100vh;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            padding-top: 2rem;
+        }
+        
+        .sidebar-brand {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-brand h4 {
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+            color: var(--museum-gold);
+        }
+        
+        .sidebar .nav-link {
+            color: #94a3b8;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,0.08);
+            border-left: 3px solid var(--museum-gold);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 12px;
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+        
+        /* Контентная область */
+        .main-content {
+            padding: 40px 50px;
+        }
+        
+        /* Карточки — плоские с тонкой рамкой */
+        .card {
+            background: white;
+            border: 1px solid var(--museum-border);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--museum-border);
+            padding: 1.25rem;
+            font-weight: 600;
+        }
+        
+        /* Кнопки — матовые */
+        .btn-primary {
+            background-color: var(--accent-blue);
+            border: none;
+            border-radius: 6px;
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1a252f;
+            transform: none;
+        }
+        
+        /* Таблицы — чистые */
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 15px;
+            border-top: none;
+        }
+
+        .table td {
+            padding: 15px;
+            vertical-align: middle;
+            border-color: var(--museum-border);
+        }
+        
+        /* Поиск */
+        .search-bar {
+            background-color: white;
+            border: 1px solid var(--museum-border);
+            border-radius: 6px;
+            padding: 10px 15px;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--museum-gold);
+            box-shadow: none;
+        }
+        
+        /* Анимация появления */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Бейджи */
+        .badge {
+            font-weight: 500;
+            padding: 0.5em 0.8em;
+            border-radius: 4px;
+        }
+        
+        /* QR Code секция */
+        .qr-card {
+            border: 2px dashed var(--museum-border);
+            background: #fff;
+            border-radius: 12px;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 px-0 sidebar">
+                <div class="sidebar-brand text-center">
+                    <h4 class="mb-0 text-uppercase">Museum</h4>
+                    <span class="badge bg-outline-light mt-2" style="color: #64748b; font-size: 0.7rem; border: 1px solid #334155;">ADMIN PANEL</span>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link {% if section == 'dashboard' %}active{% endif %}" href="{% url 'adm:dashboard' %}">
+                        <i class="fa-solid fa-house"></i> Главная
+                    </a>
+                    <a class="nav-link {% if section == 'exhibits' %}active{% endif %}" href="{% url 'adm:exhibit_list' %}">
+                        <i class="fas fa-th-large"></i> Экспонаттар
+                    </a>
+                    <a class="nav-link {% if section == 'audio' %}active{% endif %}" href="{% url 'adm:audio_all' %}">
+                        <i class="fas fa-microphone-lines"></i> Аудиогид
+                    </a>
+                    <!-- adm/templates/adm/base.html - sidebar ичине кошуңуз -->
+                    <div class=" bottom-0 start-0 end-0 p-3">
+                        <hr class="bg-light">
+                        <div class="text-start text-white mb-3">
+                            <small class="nav-link">{{user.first_name}} {{user.last_name}}</small>
+                        </div>
+                        <a href="{% url 'adm:logout' %}" class="nav-link text-danger">
+                            <i class="fas fa-sign-out-alt"></i> Чыгуу
+                        </a>
+                    </div>
+
+                   
+
+                </nav>
+            </div>
+            
+            <div class="col-md-9 col-lg-10 main-content fade-in">
+                <div class="d-flex justify-content-between align-items-center mb-5">
+                    <div>
+                        <h2 class="fw-light">{% block page_title %}Башкаруу панели{% endblock %}</h2>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0" style="font-size: 0.85rem;">
+                                <li class="breadcrumb-item"><a href="#" class="text-muted text-decoration-none">Башкы</a></li>
+                                <li class="breadcrumb-item active">Учурдагы бет</li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <input type="text" class="search-bar me-3" placeholder="Издөө...">
+                        <div class="dropdown">
+                            <button class="btn border-0" type="button" data-bs-toggle="dropdown">
+                                <h4>{{user.first_name}} {{user.last_name}}</h4>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} border-0 shadow-sm mb-4" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

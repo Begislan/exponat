@@ -4,6 +4,7 @@
 
 {% block content %}
 <h1 class="page-title">Экспонаты</h1>
+<a href="{% url 'adm:exhibit_list' %}">Админ панель</a>
 <p class="lead">Для посетителей: отсканируйте QR у витрины — откроется страница с выбором языка. Ниже — ссылки для проверки.</p>
 <ul class="exhibit-list">
     {% for ex in exhibits %}

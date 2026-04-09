@@ -6,6 +6,7 @@ from django.urls import include, path
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('exhibits.urls')),
+    path('admin-panel/', include('adm.urls')),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кирүү - Музей Админ Панели</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --museum-dark: #1a1c1e;
+            --museum-gold: #a68b5c;
+            --museum-bg: #f4f5f7;
+        }
+
+        body {
+            background-color: var(--museum-bg);
+            background-image: radial-gradient(#d1d5db 0.5px, transparent 0.5px);
+            background-size: 24px 24px; /* Кичинекей чекиттерден турган фон */
+            font-family: 'Inter', -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 4px; /* Академиялык бурчтар */
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 420px;
+            border-top: 4px solid var(--museum-dark);
+            position: relative;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .login-header i {
+            font-size: 40px;
+            color: var(--museum-dark);
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .login-header h3 {
+            color: var(--museum-dark);
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.4rem;
+        }
+        
+        .login-header p {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+        
+        /* Форма элементтери */
+        .input-group {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .input-group-text {
+            background: transparent;
+            border: none;
+            padding-left: 0;
+            color: #94a3b8;
+        }
+        
+        .form-control {
+            border: none;
+            padding: 12px 10px;
+            font-size: 0.95rem;
+            color: var(--museum-dark);
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+
+        .form-control::placeholder {
+            color: #cbd5e1;
+            font-weight: 300;
+        }
+        
+        /* Баскыч */
+        .btn-login {
+            background: var(--museum-dark);
+            border: none;
+            border-radius: 2px;
+            padding: 14px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            width: 100%;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .btn-login:hover {
+            background: var(--museum-gold);
+            color: white;
+        }
+        
+        .alert {
+            font-size: 0.85rem;
+            border-radius: 2px;
+            border: none;
+            background-color: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .museum-footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Жөнөкөй анимация */
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card fade-in">
+        <div class="login-header">
+            <i class="fas fa-landmark"></i>
+            <h3>Админ Панель</h3>
+            <p>Системага кирүү үчүн маалыматтарды толтуруңуз</p>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert d-flex align-items-center mb-4" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <div>{{ message }}</div>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fas fa-user-tag small"></i>
+                </span>
+                <input type="text" name="username" class="form-control" placeholder="Колдонуучу аты" required autofocus>
+            </div>
+            
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fas fa-key small"></i>
+                </span>
+                <input type="password" name="password" class="form-control" placeholder="Пароль" required>
+            </div>
+            
+            <button type="submit" class="btn btn-login">
+                Кирүү
+            </button>
+        </form>
+        
+        <div class="museum-footer">
+            <i class="fas fa-fingerprint me-1"></i>
+            Авторизация системасы
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
